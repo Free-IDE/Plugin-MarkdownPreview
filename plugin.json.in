@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "freeide.markdown-preview",
+  "version": "@PROJECT_VERSION@",
+  "target": "@package_target@",
+  "execution_modes": ["in_process"],
+  "cpp_abi": "@cpp_abi@",
+  "extensions": [
+    {
+      "point": "freeide.editor-providers",
+      "metadata": {
+        "id": "preview",
+        "title": "Markdown Preview",
+        "input": "text",
+        "mode": "read-only",
+        "placements": ["beside"],
+        "suffixes": [".md", ".markdown"]
+      }
+    }
+  ]
+}
