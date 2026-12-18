@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(FreeIDEMarkdownPreview VERSION 0.3.0 LANGUAGES C CXX)
+project(FreeIDEMarkdownPreview VERSION 0.3.1 LANGUAGES C CXX)
 
 option(MARKDOWN_PREVIEW_TESTS "Build standalone native preview tests" OFF)
 set(HUXERUI_HOME "$ENV{HUXERUI_HOME}" CACHE PATH "Matching HuxerUI SDK")
@@ -11,10 +11,10 @@ foreach (file IN ITEMS PluginKit.cmake freeide_editor_provider.h freeide_contrac
 endforeach ()
 if (MARKDOWN_PREVIEW_TESTS)
     find_package(HuxerUI CONFIG REQUIRED COMPONENTS shared testing HINTS "${HUXERUI_HOME}")
-elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux" OR (WIN32 AND MSVC AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64"))
+elseif (CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin)$" OR (WIN32 AND MSVC AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64"))
     find_package(HuxerUI CONFIG REQUIRED COMPONENTS shared HINTS "${HUXERUI_HOME}")
 else ()
-    message(FATAL_ERROR "Distribution requires Linux or Windows x64 MSVC. For native tests set MARKDOWN_PREVIEW_TESTS=ON.")
+    message(FATAL_ERROR "Distribution requires Linux, macOS or Windows x64 MSVC. For native tests set MARKDOWN_PREVIEW_TESTS=ON.")
 endif ()
 include("${FREEIDE_PLUGIN_SDK}/PluginKit.cmake")
 

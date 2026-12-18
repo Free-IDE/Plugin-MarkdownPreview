@@ -2,6 +2,7 @@
 
 #include <md4c.h>
 #include <utility>
+#include <iterator>
 #include <algorithm>
 
 namespace markdown_preview {
@@ -24,6 +25,8 @@ struct Builder {
   std::size_t cells = 0;
   unsigned image_depth = 0;
   bool centered = false;
+  // HTML callbacks are independent of MD4C's Markdown span nesting.
+  std::vector<std::string> tags;
 
   void Begin(Kind kind, unsigned level = 0) {
     if (result.blocks.size() == max_blocks) {
@@ -54,7 +57,12 @@ struct Builder {
     case MD_BLOCK_CODE: {
       Begin(Kind::Code);
       const auto& lang = static_cast<MD_BLOCK_CODE_DETAIL*>(detail)->lang;
-      if (lang.size && result.status == Status::Ready) result.blocks.back().language.assign(lang.text, lang.size);
+      if (lang.size && result.status == Status::Ready) {
+        std::string_view label(lang.text, lang.size);
+        if (label.starts_with("{.") && label.ends_with('}')) label = label.substr(2, label.size() - 3);
+        if (label.starts_with("language-")) label.remove_prefix(9);
+        result.blocks.back().language = label;
+      }
       break;
     }
     case MD_BLOCK_TR: Begin(Kind::TableRow); break;
@@ -80,6 +88,7 @@ struct Builder {
   void Leave(MD_BLOCKTYPE type) {
     if (type == MD_BLOCK_QUOTE) --quotes;
     if (type == MD_BLOCK_OL || type == MD_BLOCK_UL) lists.pop_back();
+    tags.clear();
     active = cell = false;
   }
 
@@ -122,10 +131,15 @@ struct Builder {
       }
     } else if (tag == "<br>" || tag == "<br/>" || tag == "<br />") {
       Append(MD_TEXT_BR, {});
-    } else if (tag == "<strong>" || tag == "</strong>") {
-      styles.back().strong = tag == "<strong>";
-    } else if (tag.starts_with("<a ") || tag == "</a>") {
-      styles.back().link = tag != "</a>";
+    } else if (tag == "<code>" || tag == "<strong>" || tag == "<b>" ||
+               tag == "<em>" || tag == "<i>" || tag == "<del>" || tag == "<s>" ||
+               tag.starts_with("<a ")) {
+      if (tags.size() < 64) tags.emplace_back(tag.substr(1, tag.find_first_of(" >") - 1));
+    } else if (tag.starts_with("</") && tag.ends_with('>')) {
+      const auto name = tag.substr(2, tag.size() - 3);
+      const auto found = std::find(tags.rbegin(), tags.rend(), name);
+      if (found != tags.rend()) tags.erase(std::next(found).base());
+      else Append(MD_TEXT_NORMAL, tag);
     } else if (tag.starts_with("<img ")) {
       const auto begin = tag.find("alt=\"");
       if (begin != tag.npos) {
@@ -150,13 +164,21 @@ struct Builder {
     auto& block = result.blocks.back();
     if (!image_depth) block.image.clear();
     auto& fragments = cell ? block.cells.back().runs : block.runs;
-    if (fragments.empty() || fragments.back().style != styles.back()) {
+    auto style = styles.back();
+    for (const auto& name : tags) {
+      if (name == "code") style.code = true;
+      if (name == "strong" || name == "b") style.strong = true;
+      if (name == "em" || name == "i") style.emphasis = true;
+      if (name == "s" || name == "del") style.strike = true;
+      if (name == "a") style.link = true;
+    }
+    if (fragments.empty() || fragments.back().style != style) {
       if (runs == max_runs) {
         result.status = Status::TooLarge;
         return;
       }
       ++runs;
-      fragments.push_back({styles.back(), {}});
+      fragments.push_back({style, {}});
     }
     fragments.back().text.append(text);
   }

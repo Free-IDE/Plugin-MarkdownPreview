@@ -31,11 +31,11 @@ Parsing runs on the UI thread after the delay. Documents above 512 KiB,
 limit message. The parser is pinned by digest. An offline build can set
 `FETCHCONTENT_SOURCE_DIR_MD4C` to the matching checkout.
 
-## Build on Linux or Windows x64
+## Build on Linux, macOS arm64 or Windows x64
 
 Set `HUXERUI_HOME` to the shared HuxerUI 0.8.0 SDK and `FREEIDE_PLUGIN_SDK`
 to the Release export from the current FreeIDE host. The SDK must include
-`EditorPreviewLocation` and `PreviewHighlighting`. Linux requires a host
+`EditorPreviewLocation` and `PreviewHighlighting`. Linux and macOS require a host
 built with `FREEIDE_ENABLE_DESKTOP_PLUGINS=ON`. Windows requires MSVC x64.
 
 From this directory with CMake and Ninja on the path, run the following

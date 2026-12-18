@@ -43,6 +43,17 @@ void ParserCases() {
   Check(header.blocks.size() == 2 && header.blocks[0].kind == Kind::Heading && header.blocks[0].centered &&
         header.blocks[1].runs.front().style.strong && header.blocks[1].runs.back().text == "\nReview",
         "README header layout and line breaks");
+  const auto tagged = Parse("| title |\n|---|\n| <code>x</code> **bold** |\n\n"
+                            "<strong>outer <em>inner</em></strong> plain\n\n"
+                            "<code>unclosed\n\n~~~{.cpp}\nint n = 1;\n~~~\n\n# After");
+  const auto& cell = tagged.blocks.at(1).cells.at(0).runs;
+  Check(cell.front().text == "x" && cell.front().style.code && cell.back().style.strong &&
+        !cell.back().style.code, "Inline tags restore Markdown inside tables");
+  const auto& nested = tagged.blocks.at(2).runs;
+  Check(nested.at(1).style.strong && nested.at(1).style.emphasis && nested.back().style == Style{},
+        "Restore nested HTML formatting");
+  Check(tagged.blocks.at(4).language == "cpp" && tagged.blocks.at(5).kind == Kind::Heading &&
+        tagged.blocks.at(5).runs.front().style == Style{}, "No HTML style leakage across blocks");
   Check(Parse({}).blocks.empty(), "Empty input");
   Check(Parse(std::string(max_bytes + 1, 'a')).status == Status::TooLarge, "Byte limit");
   std::string many;
