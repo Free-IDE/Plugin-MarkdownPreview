@@ -1,53 +1,56 @@
 # Markdown Preview
 
-An optional desktop plugin for FreeIDE's `freeide.editor-providers` v1 contract.
-Open a `.md` or `.markdown` file and invoke **Markdown Preview** from the command
-palette or the document menu. Installing the plugin does not open a preview or
-change the default editor. Close the companion pane to restore the source width.
+FreeIDE’s native preview for `.md` and `.markdown` documents appears beside the
+source editor. Use the eye button in the title bar or **Markdown Preview** in
+the command palette. Each document has its own preview. Closing the pane
+leaves the source editor and its undo history intact.
 
-The pane subscribes to `EditorPreview` through the HuxerUI environment. It reads
-the immutable UTF-8 string shared by the host, including unsaved edits. It does
-not open the file, write to the document, handle editor keystrokes, or own undo.
-The provider uses a document-scoped view and cancels scheduled refreshes when
-the snapshot changes or the view goes away.
+## Rendering
 
-## Rendering and limits
+The pane reads the host’s immutable UTF-8 snapshot, including unsaved changes.
+It follows the editor theme and coalesces edits for 120 ms. MD4C 0.5.2 parses
+headings, emphasis, strikethrough, block quotes, lists, tasks, tables, links,
+inline code and fenced blocks. The editor supplies SweetLine token colors for
+language-tagged code, including `cpp`, `python`, `js`, `ts`, `json` and `bash`.
+Unknown languages and blocks above 64 KiB retain monospace formatting.
 
-MD4C 0.5.2 parses Markdown into blocks and styled runs. The view uses native
-HuxerUI text, theme colors, and scroll containers. Headings, emphasis, quotes,
-ordered and unordered lists, task markers, code, and rules are supported.
-Links and images show only their labels or alt text. The plugin does not open
-links, load images, execute scripts, or interpret raw HTML. It does not implement
-tables, synchronized source scrolling, or rendered-document editing.
+Standalone Markdown images can load PNG and JPEG files from the document
+directory and its descendants. The preview limits each file to 4 MiB, with
+up to 24 paths and 16 million pixels per snapshot. Unsupported images fall
+back to their labels. External URLs stay offline. The preview recognizes a
+small subset of README layout tags such as centered titles, bold text and
+line breaks. It does not execute HTML or scripts. The source and preview
+scroll independently.
 
-Updates are coalesced for 120 ms. Parsing runs on the UI thread after that delay;
-it is not a background renderer. Inputs above 512 KiB, 2,000 blocks, or 16,000
-styled runs produce a limit message instead of a partial preview. The source
-editor remains available. The parser is fetched by pinned archive digest; an
-offline build may supply `FETCHCONTENT_SOURCE_DIR_MD4C` for the same release.
+Parsing runs on the UI thread after the delay. Documents above 512 KiB,
+2,000 blocks, 16,000 styled runs, 2,000 table cells or 32 columns show a
+limit message. The parser is pinned by digest. An offline build can set
+`FETCHCONTENT_SOURCE_DIR_MD4C` to the matching checkout.
 
-## Build the Windows x64 plugin
+## Build on Linux or Windows x64
 
-Use this directory as the source root. Set `HUXERUI_HOME` to the matching shared
-HuxerUI SDK and `FREEIDE_PLUGIN_SDK` to the Release directory exported by
-`FreeIDE-plugin-sdk` for the same platform. The independent build does not need
-the FreeIDE source tree. In an MSVC x64 developer shell with Ninja:
+Set `HUXERUI_HOME` to the shared HuxerUI 0.8.0 SDK and `FREEIDE_PLUGIN_SDK`
+to the Release export from the current FreeIDE host. The SDK must include
+`EditorPreviewLocation` and `PreviewHighlighting`. Linux requires a host
+built with `FREEIDE_ENABLE_DESKTOP_PLUGINS=ON`. Windows requires MSVC x64.
+
+From this directory with CMake and Ninja on the path, run the following
+commands. Use the matching `hpk` tool from the FreeIDE SDK and close the
+desktop application before CLI installation.
 
 ```sh
-cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DHUXERUI_HOME="$HUXERUI_HOME" -DFREEIDE_PLUGIN_SDK="$FREEIDE_PLUGIN_SDK"
-cmake --build build-win --target freeide-markdown-preview-package
-hpk bundle build-win/packages/freeide-markdown-preview/Release --output markdown-preview.hpk
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target freeide-markdown-preview-package
+hpk bundle build/packages/freeide-markdown-preview/Release --output markdown-preview.hpk
+FreeIDE plugin install "$PWD/markdown-preview.hpk" --yes
 ```
 
-Use the upstream `hpk` binary for the build machine. Distribute the staged
-`LICENSE-md4c.md` and `LICENSE-Lib-PluginKit.txt` alongside the bundle; the
-bundler does not automatically include arbitrary package-root notices.
+Distribute the staged `LICENSE-md4c.md` and `LICENSE-Lib-PluginKit.txt`
+alongside the bundle.
 
 ## Native Linux tests
 
-Use a native export and matching HuxerUI testing SDK, not the Windows binaries.
-The Linux plugin built in this mode is a test fixture, not a distribution target.
+Use a native export and matching HuxerUI testing SDK.
 
 ```sh
 cmake -S . -B build-test -G Ninja -DCMAKE_BUILD_TYPE=Release \

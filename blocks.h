@@ -7,17 +7,23 @@
 
 namespace markdown_preview {
 
-enum class Kind { Paragraph, Heading, Code, Rule };
+enum class Kind { Paragraph, Heading, Code, Rule, TableRow };
+enum class Alignment { Left, Center, Right };
 struct Style {
   bool strong = false;
   bool emphasis = false;
   bool code = false;
   bool link = false;
+  bool strike = false;
   bool operator==(const Style&) const = default;
 };
 struct Run {
   Style style;
   std::string text;
+};
+struct Cell {
+  Alignment align;
+  std::vector<Run> runs;
 };
 struct Block {
   Kind kind;
@@ -26,6 +32,10 @@ struct Block {
   bool quoted;
   std::string marker;
   std::vector<Run> runs;
+  std::string language;
+  std::string image;
+  std::vector<Cell> cells;
+  bool centered = false;
 };
 enum class Status { Ready, TooLarge, Invalid };
 struct Document {

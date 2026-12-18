@@ -32,6 +32,17 @@ void ParserCases() {
   Check(inert.blocks.size() == 2 && inert.blocks[0].runs.front().text == "title" &&
         inert.blocks[0].runs.back().text == "alt" && inert.blocks[1].runs.front().text == "<script>text</script>",
         "Preserve labels and show HTML literally");
+  const auto extended = Parse("~~~python extra\nprint(42)\n~~~\n\n| A | B |\n|---|---:|\n| **a** | ~~b~~ |\n\n![图](images/a.png)");
+  Check(extended.blocks.size() == 4 && extended.blocks[0].language == "python" &&
+        extended.blocks[1].level && extended.blocks[2].cells.size() == 2 &&
+        extended.blocks[2].cells[1].align == Alignment::Right &&
+        extended.blocks[2].cells[1].runs.front().style.strike &&
+        extended.blocks[2].cells[0].runs.front().style.strong &&
+        extended.blocks[3].image == "images/a.png", "Fences, tables, styled cells and local images");
+  const auto header = Parse("<p align=\"center\">\n<img src=\"logo.svg\" alt=\"\">\n</p>\n<h1 align=\"center\">FreeIDE</h1>\n<p align=\"center\"><strong>Code</strong><br>Review</p>");
+  Check(header.blocks.size() == 2 && header.blocks[0].kind == Kind::Heading && header.blocks[0].centered &&
+        header.blocks[1].runs.front().style.strong && header.blocks[1].runs.back().text == "\nReview",
+        "README header layout and line breaks");
   Check(Parse({}).blocks.empty(), "Empty input");
   Check(Parse(std::string(max_bytes + 1, 'a')).status == Status::TooLarge, "Byte limit");
   std::string many;
