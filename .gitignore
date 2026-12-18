@@ -1,0 +1,4 @@
+/build*/
+/dist/
+*.hpk
+CMakeUserPresets.json

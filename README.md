@@ -5,6 +5,10 @@ source editor. Use the eye button in the title bar or **Markdown Preview** in
 the command palette. Each document has its own preview. Closing the pane
 leaves the source editor and its undo history intact.
 
+![FreeIDE on Linux with Python and C++ highlighting in both the Markdown source and live preview](docs/preview.png)
+
+The [FreeIDE source build](https://github.com/Free-IDE/FreeIDE/blob/main/docs/build.md#enable-linux-plugins) provides the editor and the matching plugin SDK.
+
 ## Rendering
 
 The pane reads the host’s immutable UTF-8 snapshot, including unsaved changes.
