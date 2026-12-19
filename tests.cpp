@@ -39,6 +39,11 @@ void ParserCases() {
         extended.blocks[2].cells[1].runs.front().style.strike &&
         extended.blocks[2].cells[0].runs.front().style.strong &&
         extended.blocks[3].image == "images/a.png", "Fences, tables, styled cells and local images");
+  for (const auto* source : {"first\nsecond", "first\r\nsecond", "first  \nsecond", "first<br>second"}) {
+    const auto lines = Parse(source);
+    Check(lines.blocks.size() == 1 && lines.blocks[0].runs.size() == 1 &&
+          lines.blocks[0].runs[0].text == "first\nsecond", "Keep soft and explicit line breaks");
+  }
   const auto header = Parse("<p align=\"center\">\n<img src=\"logo.svg\" alt=\"\">\n</p>\n<h1 align=\"center\">FreeIDE</h1>\n<p align=\"center\"><strong>Code</strong><br>Review</p>");
   Check(header.blocks.size() == 2 && header.blocks[0].kind == Kind::Heading && header.blocks[0].centered &&
         header.blocks[1].runs.front().style.strong && header.blocks[1].runs.back().text == "\nReview",

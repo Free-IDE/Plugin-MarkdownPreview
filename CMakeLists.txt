@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(FreeIDEMarkdownPreview VERSION 0.3.1 LANGUAGES C CXX)
+project(FreeIDEMarkdownPreview VERSION 0.3.2 LANGUAGES C CXX)
 
 option(MARKDOWN_PREVIEW_TESTS "Build standalone native preview tests" OFF)
 set(HUXERUI_HOME "$ENV{HUXERUI_HOME}" CACHE PATH "Matching HuxerUI SDK")

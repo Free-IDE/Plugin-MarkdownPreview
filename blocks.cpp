@@ -158,8 +158,7 @@ struct Builder {
     if (!active) Begin(Kind::Paragraph);
     if (result.status != Status::Ready) return;
     if (type == MD_TEXT_SOFTBR && result.blocks.back().centered && result.blocks.back().runs.empty()) return;
-    if (type == MD_TEXT_SOFTBR) text = " ";
-    if (type == MD_TEXT_BR) text = "\n";
+    if (type == MD_TEXT_SOFTBR || type == MD_TEXT_BR) text = "\n";
     if (type == MD_TEXT_NULLCHAR) text = "\uFFFD";
     auto& block = result.blocks.back();
     if (!image_depth) block.image.clear();
